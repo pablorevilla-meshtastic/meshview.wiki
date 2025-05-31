@@ -12,7 +12,7 @@ RUN apt-get update && \
 
 # Install Miniconda
 ENV PATH="/opt/conda/bin:$PATH"
-RUN wget --quiet https://repo.anaconda.com/miniconda/Miniconda3-latest-Linux-x86_64.sh -O /miniconda.sh && \
+RUN wget --quiet https://repo.anaconda.com/miniconda/Miniconda3-latest-Linux-aarch64.sh -O /miniconda.sh && \
     bash /miniconda.sh -b -p /opt/conda && \
     rm /miniconda.sh
 
@@ -28,9 +28,19 @@ RUN conda create -n meshview python=3.11 -y
 # Activate environment and install dependencies
 RUN /opt/conda/envs/meshview/bin/pip install -r /app/requirements.txt
 
+#place sample config in place
+RUN cp /app/sample.config.ini /app/config.ini
+
+#change default to 8082
+RUN sed -ie 's/port = 8081/port = 8082/g' /app/config.ini
+
 # Expose the web server port
-EXPOSE 8081
+EXPOSE 8082
+
+# Copy start.sh into container
+COPY start.sh /app/start.sh
+RUN chmod +x /app/start.sh
 
 # Start the application using the conda environment
-CMD ["/opt/conda/envs/meshview/bin/python", "/app/main.py"]
+CMD ["/app/start.sh"]
 ```

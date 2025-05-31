@@ -44,3 +44,10 @@ RUN chmod +x /app/start.sh
 # Start the application using the conda environment
 CMD ["/app/start.sh"]
 ```
+start.sh script
+```
+#!/bin/bash
+/opt/conda/envs/meshview/bin/python /app/startdb.py --config /app/config.ini &
+/opt/conda/envs/meshview/bin/python /app/main.py --config /app/config.ini &
+wait
+```
